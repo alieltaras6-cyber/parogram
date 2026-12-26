@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PAROGRAM"><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><title>PAROGRAM</title>
+<style>
+:root{color-scheme:light;--i:#14303f;--a:#0f6e78;--l:#d8e3e6;--m:#5b717c}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--i);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 12px calc(76px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+h1{font-size:22px;margin:12px 0}h2{font-size:17px;margin:20px 0 8px}
+button,.btn{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--l);border-radius:10px;background:#fff;color:var(--a)}
+.pri{background:var(--a);color:#fff;border-color:var(--a)}.bad{color:#a3293d}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--l);border-radius:8px;background:#fff;color:var(--i)}
+label{display:block;margin:10px 0;color:var(--m);font-size:14px}
+fieldset{border:0;padding:0;margin:12px 0}legend{font-weight:600;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{margin:0}.chips input{position:absolute;opacity:0;width:1px}
+.chips span{display:block;min-width:46px;text-align:center;padding:10px;border:1px solid var(--l);border-radius:8px;color:var(--i);font-size:16px}
+.chips :checked+span{background:var(--a);color:#fff}.chips :focus-visible+span{outline:3px solid #e0a030}
+.card{border:1px solid var(--l);border-radius:12px;padding:12px;margin:10px 0}.card.late{border:2px solid #d8941f;background:#fffaf0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.big{font-size:38px;font-weight:700;color:var(--a);flex:0;white-space:nowrap}.muted{color:var(--m);font-size:14px}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}dt{font-size:12px;color:var(--m)}dd{margin:0;font-weight:600;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--l);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}nav button{flex:1;border:0}
+.wrap{display:flex;border:1px solid var(--l);border-radius:10px}.scroll{overflow-x:auto;flex:1;touch-action:pan-x pan-y}
+.fs{position:fixed;inset:0;background:#fff;z-index:9;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;overflow:auto}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:13px;white-space:nowrap}td,th{border-bottom:1px solid var(--l);padding:6px;text-align:left}
+.warn{font-size:13px;background:#fff6e5;border-radius:8px;padding:8px}
+</style></head><body><main id="m"></main>
+<nav><button data-go="home">Dashboard</button><button data-go="arch">Archived</button><button data-go="set">Settings</button></nav>
+<script src="app.js"></script></body></html>
