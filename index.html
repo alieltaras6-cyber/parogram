@@ -33,7 +33,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 const $=s=>document.querySelector(s),m=$('#m');
 let db,P=[],view='home',cur=null,edit=null,q='',zoom=3,full=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const z=n=>String(n).padStart(2,'0'),hm=t=>{const d=new Date(t);return z(d.getHours())+':'+z(d.getMinutes())};
+const z=n=>String(n).padStart(2,'0'),hm=t=>{const d=new Date(t);return (d.getHours()%12||12)+':'+z(d.getMinutes())+' '+(d.getHours()<12?'AM':'PM')};
 const day=t=>{const d=new Date(t);return z(d.getDate())+'/'+z(d.getMonth()+1)},dt=t=>day(t)+'/'+new Date(t).getFullYear()+' '+hm(t);
 const dur=ms=>{const n=Math.max(0,Math.floor(ms/6e4));return Math.floor(n/60)+'h '+z(n%60)+'m'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -47,7 +47,7 @@ const who=p=>esc(`${val(p.age)} y, ${val(p.gw)}+${val(p.gd)} wk, G${val(p.g)} P$
 const status=p=>p.completed?'Monitoring completed':p.exams.length?'In monitoring':'Awaiting first exam';
 const F=[['d','Dilatation (cm)',[0,1,2,3,4,5,6,7,8,9,10]],['e','Effacement (%)',[0,10,20,30,40,50,60,70,80,90,100]],['pos','Cervix position',['Anterior','Central','Posterior']],['st','Station of head',['-3','-2','-1','0','+1','+2','+3']],['pres','Presentation',['Cephalic','Breech','Other']]];
 function card(p){const e=last(p),lim=+get('late',240),late=!p.archived&&!p.completed&&lim>0&&Date.now()-(e?e.t:p.created)>lim*6e4;
-return `<article class="card${late?' late':''}" data-open="${p.id}"><div class="row"><div><b>${esc(p.name)}</b><div class="muted">${who(p)}<br>${status(p)}</div></div><span class="big">${e?e.d+' cm':'—'}</span></div>
+return `<article class="card${late?' late':''}" data-open="${p.id}"><button class="bad" data-rm="${p.id}" aria-label="Delete patient" style="float:right;margin:-6px -6px 0 4px;min-width:44px">✕</button><div class="row"><div><b>${esc(p.name)}</b><div class="muted">${who(p)}<br>${status(p)}</div></div><span class="big">${e?e.d+' cm':'—'}</span></div>
 ${e?`<dl>${[['Effacement',e.e+'%'],['Station',e.st],['Cervix',e.pos],['Presentation',e.pres],['Last exam',hm(e.t)+' '+day(e.t)],['Elapsed',dur(Date.now()-e.t)]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`:''}
 ${late?'<p class="muted">Update reminder: no entry within your set period</p>':''}
 <div class="row"><button class="pri" data-add="${p.id}">+ Exam</button><button data-chart="${p.id}">Progress</button><button data-rec="${p.id}">Records</button></div>
@@ -73,17 +73,18 @@ if(full)$('#cbox').className='fs';chart()}
 else m.innerHTML=`<h1>Settings</h1><label>Highlight if not updated for (minutes, 0 = off)<input id="late" type="number" min="0" value="${get('late',240)}"></label>
 <h2>Data</h2><div class="row"><button data-act="allcsv">Export CSV</button><button data-act="backup">Back up (JSON)</button></div><label>Restore from backup<input type="file" id="rs" accept=".json,application/json"></label>
 <h2>About</h2><p>Partogram 1.1. Data stays on this device.</p><p class="warn">A documentation and monitoring tool only. It is not a substitute for clinical assessment or an approved labour monitoring protocol, and it does not diagnose or recommend intervention.</p>`}
-function draw(c,w,h,x,pm,r){const s=c.getContext('2d'),t0=x[0]?.t??Date.now(),y=d=>h-42-d*(h-66)/10,X=t=>24+(t-t0)/6e4*pm;
+function draw(c,w,h,x,pm,r){const s=c.getContext('2d'),t0=x[0]?.t??Date.now(),y=d=>h-54-d*(h-78)/10,X=t=>32+(t-t0)/6e4*pm;
 c.width=w*r;c.height=h*r;c.style.width=w+'px';c.style.height=h+'px';s.scale(r,r);s.fillStyle='#fff';s.fillRect(0,0,w,h);s.font='11px system-ui';s.textAlign='center';s.strokeStyle='#e3ecee';
 const line=(a,b,c,d)=>{s.beginPath();s.moveTo(a,b);s.lineTo(c,d);s.stroke()};for(let d=0;d<=10;d++)line(0,y(d),w,y(d));
-const step=[5,15,30,60,120,240,360,720,1440].find(v=>v*pm>=50)||2880,o=new Date(t0).getTimezoneOffset()*6e4,S=step*6e4;
-for(let t=Math.ceil((t0-o)/S)*S+o;X(t)<w;t+=S){line(X(t),y(10),X(t),y(0));s.fillStyle='#5b717c';s.fillText(hm(t),X(t),h-27);s.fillText(day(t),X(t),h-15)}
+const step=[5,15,30,60,120,240,360,720,1440].find(v=>v*pm>=64)||2880,o=new Date(t0).getTimezoneOffset()*6e4,S=step*6e4;
+for(let t=Math.ceil((t0-o)/S)*S+o;X(t)<w;t+=S){line(X(t),y(10),X(t),y(0));if(!x.some(e=>Math.abs(X(e.t)-X(t))<60)){s.fillStyle='#8a9ba3';s.fillText(hm(t),X(t),h-40);s.fillText(day(t),X(t),h-15)}}
+const used=[-99,-99];s.setLineDash([3,3]);s.strokeStyle='#0f6e78';s.lineWidth=1;x.forEach(e=>{const a=X(e.t);line(a,y(e.d),a,y(0));const k=a-used[0]>=54?0:a-used[1]>=54?1:-1;if(k>=0){used[k]=a;s.fillStyle='#14303f';s.fillText(hm(e.t),a,h-40+k*13)}});s.setLineDash([]);
 s.fillText('Time',Math.min(w,360)/2,h-3);s.strokeStyle='#0f6e78';s.lineWidth=2;s.beginPath();x.forEach(e=>s.lineTo(X(e.t),y(e.d)));s.stroke();
-return x.map((e,i)=>{const a=X(e.t),b=y(e.d);s.fillStyle='#0f6e78';s.beginPath();s.arc(a,b,5,0,7);s.fill();s.fillStyle='#14303f';s.fillText(e.d+' cm',a,b-9);s.fillText(hm(e.t),a,b+(i%2?28:17));return{a,b,e}})}
-function axis(c,h,r){const s=c.getContext('2d');c.width=34*r;c.height=h*r;c.style.width='34px';c.style.height=h+'px';s.scale(r,r);s.fillStyle='#14303f';s.font='11px system-ui';for(let d=0;d<=10;d++)s.fillText(d,20,h-38-d*(h-66)/10);s.translate(10,h/2+70);s.rotate(-Math.PI/2);s.fillText('Cervical Dilatation (cm)',0,0)}
+return x.map(e=>{const a=X(e.t),b=y(e.d);s.fillStyle='#0f6e78';s.beginPath();s.arc(a,b,5,0,7);s.fill();s.fillStyle='#14303f';s.fillText(e.d+' cm',a,b-9);return{a,b,e}})}
+function axis(c,h,r){const s=c.getContext('2d');c.width=34*r;c.height=h*r;c.style.width='34px';c.style.height=h+'px';s.scale(r,r);s.fillStyle='#14303f';s.font='11px system-ui';for(let d=0;d<=10;d++)s.fillText(d,20,h-50-d*(h-78)/10+0);s.translate(10,h/2+70);s.rotate(-Math.PI/2);s.fillText('Cervical Dilatation (cm)',0,0)}
 let pts=[];
 function chart(){const sc=$('#sc');if(!sc)return;const x=sorted(P.find(a=>a.id==cur)),h=full?Math.max(280,innerHeight-190):320,span=x.length?(x.at(-1).t-x[0].t)/6e4:0;
-const w=Math.min(5000,Math.max(sc.clientWidth,span*zoom+70)),pm=span?Math.min(zoom,(w-70)/span):zoom,r=Math.min(2,devicePixelRatio||1);
+const w=Math.min(5000,Math.max(sc.clientWidth,span*zoom+80)),pm=span?Math.min(zoom,(w-80)/span):zoom,r=Math.min(2,devicePixelRatio||1);
 pts=draw($('#ch'),w,h,x,pm,r);axis($('#ax'),h,r);
 $('#ch').onclick=ev=>{const b=ev.target.getBoundingClientRect(),n=pts.map(p=>[Math.hypot(p.a-ev.clientX+b.left,p.b-ev.clientY+b.top),p.e]).sort((a,b)=>a[0]-b[0])[0];if(n&&n[0]<30){const e=n[1];$('#tip').innerHTML=`<div class="card"><b>${dt(e.t)}</b><br>Dilatation ${e.d} cm, effacement ${e.e}%<br>Cervix ${e.pos}, station ${e.st}, ${e.pres}<br>${esc(e.note)}</div>`}};
 let d0=0;const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -114,7 +115,7 @@ const xr=len;add(`xref\n0 ${off.length}\n0000000000 65535 f \n`+off.slice(1).map
 share('parogram-report.pdf',new Blob(parts,{type:'application/pdf'}))}
 const valid=p=>p&&typeof p.id=='string'&&/^\w+$/.test(p.id)&&typeof p.name=='string'&&Array.isArray(p.exams)&&p.exams.every(e=>/^\w+$/.test(e.id)&&Number.isFinite(e.t)&&F.every(f=>f[2].map(String).includes(String(e[f[0]]))));
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
-if(d.go)return go(d.go);if(d.open)return go('pat',d.open);
+if(d.go)return go(d.go);if(d.rm){const r=P.find(x=>x.id==d.rm);if(confirm(`Permanently delete ${r.name} and all examinations?`)){await tx('readwrite',s=>s.delete(r.id));await load();render()}return}if(d.open)return go('pat',d.open);
 const jump=d.add||d.chart||d.rec;if(jump){go('pat',jump);if(d.add){edit=null;render()}$(d.add?'#form':d.chart?'#cbox':'#records').scrollIntoView();return}
 if(d.up||d.down){const a=list(),i=a.findIndex(p=>p.id==(d.up||d.down)),j=i+(d.up?-1:1);if(a[j]){[a[i],a[j]]=[a[j],a[i]];for(let k=0;k<a.length;k++){a[k].order=k;await save(a[k])}render()}return}
 const p=P.find(x=>x.id==cur),act=d.act;
