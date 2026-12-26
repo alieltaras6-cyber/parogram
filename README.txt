@@ -1,7 +1,7 @@
-PAROGRAM - install on iPhone
+Partogram - install on iPhone
 1. Unzip. Upload the whole folder to an HTTPS static host (e.g. drag it to app.netlify.com/drop, or use GitHub Pages). Only the app is uploaded; patient data stays on the phone.
 2. Open the address in Safari, tap Share, then Add to Home Screen.
-3. Open PAROGRAM from the icon once while online. Then turn on Airplane Mode, close it, reopen it and check that it loads.
+3. Open Partogram from the icon once while online. Then turn on Airplane Mode, close it, reopen it and check that it loads.
 4. Enter patients only in the Home Screen app (Safari tab data is separate).
 
 Safety
