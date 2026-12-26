@@ -90,6 +90,7 @@ $('#ch').onclick=ev=>{const b=ev.target.getBoundingClientRect(),n=pts.map(p=>[Ma
 let d0=0;const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 sc.ontouchstart=e=>{if(e.touches.length==2)d0=gap(e.touches)};sc.ontouchend=e=>{if(d0&&e.changedTouches.length){d0=0}};
 sc.ontouchmove=e=>{if(d0&&e.touches.length==2){const k=gap(e.touches)/d0;if(k>1.25||k<.8){d0=gap(e.touches);zoom=Math.min(20,Math.max(.25,zoom*k));chart()}}}}
+function chooser(id){const p=P.find(x=>x.id==id);document.body.insertAdjacentHTML('beforeend',`<div id="pick" class="fs"><h1>${esc(p.name)}</h1><button class="pri" data-add="${p.id}" style="width:100%">+ New assessment</button><h2>Previous assessments (tap to open and edit)</h2>${sorted(p).map(e=>`<button data-pick="${p.id}|${e.id}" style="width:100%;margin-bottom:8px;text-align:left"><b>${hm(e.t)}</b> ${day(e.t)}<br>Dilatation ${e.d} cm, effacement ${e.e}%</button>`).join('')||'<p class="muted">No assessments yet.</p>'}<div class="row"><button data-file="${p.id}">Full patient file</button><button data-close>Back</button></div></div>`)}
 function go(v,id){if(id&&id!=cur)edit=null;view=v;if(id)cur=id;if(v!='pat'){edit=null;full=false}q='';render();scrollTo(0,0);const s=$('#sc');if(s)s.scrollLeft=s.scrollWidth}
 async function share(name,blob){const f=new File([blob],name,{type:blob.type});try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return}
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
@@ -115,7 +116,8 @@ const xr=len;add(`xref\n0 ${off.length}\n0000000000 65535 f \n`+off.slice(1).map
 share('parogram-report.pdf',new Blob(parts,{type:'application/pdf'}))}
 const valid=p=>p&&typeof p.id=='string'&&/^\w+$/.test(p.id)&&typeof p.name=='string'&&Array.isArray(p.exams)&&p.exams.every(e=>/^\w+$/.test(e.id)&&Number.isFinite(e.t)&&F.every(f=>f[2].map(String).includes(String(e[f[0]]))));
 document.addEventListener('click',async ev=>{const b=ev.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
-if(d.go)return go(d.go);if(d.rm){const r=P.find(x=>x.id==d.rm);if(confirm(`Permanently delete ${r.name} and all examinations?`)){await tx('readwrite',s=>s.delete(r.id));await load();render()}return}if(d.open)return go('pat',d.open);
+if(d.go)return go(d.go);if(d.rm){const r=P.find(x=>x.id==d.rm);if(confirm(`Permanently delete ${r.name} and all examinations?`)){await tx('readwrite',s=>s.delete(r.id));await load();render()}return}$('#pick')?.remove();if(d.close!==undefined)return;if(d.open)return chooser(d.open);if(d.file){edit=null;return go('pat',d.file)}
+if(d.pick){const[i,x]=d.pick.split('|');go('pat',i);edit=x;render();$('#form').scrollIntoView();return}
 const jump=d.add||d.chart||d.rec;if(jump){go('pat',jump);if(d.add){edit=null;render()}$(d.add?'#form':d.chart?'#cbox':'#records').scrollIntoView();return}
 if(d.up||d.down){const a=list(),i=a.findIndex(p=>p.id==(d.up||d.down)),j=i+(d.up?-1:1);if(a[j]){[a[i],a[j]]=[a[j],a[i]];for(let k=0;k<a.length;k++){a[k].order=k;await save(a[k])}render()}return}
 const p=P.find(x=>x.id==cur),act=d.act;
